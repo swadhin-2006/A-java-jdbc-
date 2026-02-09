@@ -1,0 +1,43 @@
+
+import java.sql.*;
+public class jdbc{
+
+    public static void main(String[] args) {
+
+        String url = "jdbc:mysql://localhost:3306/forjdbc";
+        String username = "root";
+        String password = "swadhin@123";
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(url, username, password);
+            Statement stmt = con.createStatement();
+
+            String insert = "INSERT INTO Learner VALUES (576,'ashu',9876,5000)";
+            stmt.executeUpdate(insert);
+
+            String select = "SELECT * FROM learner";
+            ResultSet rs = stmt.executeQuery(select);
+            while (rs.next()) {
+                System.out.println(
+                        rs.getInt("ID") + " " +
+                                rs.getString("name") + " " +
+                                rs.getInt("age") + " " +
+                                rs.getDouble("salary")
+                );
+            }
+
+            String update = "UPDATE learner SET salary=40000 WHERE id=2";
+            stmt.executeUpdate(update);
+
+            String delete = "DELETE FROM learner WHERE id=2";
+            stmt.executeUpdate(delete);
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}

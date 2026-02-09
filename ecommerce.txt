@@ -1,0 +1,51 @@
+import java.sql.*;
+
+public class order{
+
+    public static void main(String[] args) {
+
+        String url = "jdbc:mysql://localhost:3306/kalu";
+        String username = "root";
+        String password = "swadhin@123";
+
+        String query =
+                "SELECT p.product_name, " +
+                        "COUNT(o.order_id) AS total_orders, " +
+                        "COUNT(DISTINCT CASE WHEN o.quantity > 1 THEN o.customer_id END) AS customers_ordered_more_than_one " +
+                        "FROM products p " +
+                        "JOIN orders o ON p.product_id = o.product_id " +
+                        "GROUP BY p.product_name";
+
+        try {
+
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection con = DriverManager.getConnection(url, username, password);
+
+
+            Statement stmt = con.createStatement();
+
+
+            ResultSet rs = stmt.executeQuery(query);
+
+            System.out.println("Product Name | Total Orders | Customers Ordered > 1 Item");
+            System.out.println("--------------------------------------------------------");
+
+
+            while (rs.next()) {
+                String productName = rs.getString("product_name");
+                int totalOrders = rs.getInt("total_orders");
+                int customersMoreThanOne = rs.getInt("customers_ordered_more_than_one");
+
+                System.out.println(productName + " | " + totalOrders + " | " + customersMoreThanOne);
+            }
+
+
+            rs.close();
+            stmt.close();
+            con.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

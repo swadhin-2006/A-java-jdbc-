@@ -1,0 +1,139 @@
+import java.sql.*;
+import java.util.Scanner;
+
+public class customerprocedure {
+
+    public static void main(String[] args) {
+
+        String url = "jdbc:mysql://localhost:3306/forjdbc";
+        String username = "root";
+        String password = "swadhin@123";
+
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection con =
+                    DriverManager.getConnection(url, username, password);
+
+            System.out.println("===== CUSTOMER MENU =====");
+            System.out.println("1. INSERT");
+            System.out.println("2. SELECT");
+            System.out.println("3. UPDATE");
+            System.out.println("4. DELETE");
+            System.out.println("5. EXIT");
+            System.out.print("Enter choice: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+
+                // ---------- INSERT ----------
+                case 1:
+                    try {
+                        System.out.print("Enter Customer ID: ");
+                        int id = sc.nextInt();
+
+                        System.out.print("Enter Name: ");
+                        String name = sc.next();
+
+                        System.out.print("Enter Age: ");
+                        int age = sc.nextInt();
+
+                        System.out.print("Enter Balance: ");
+                        double balance = sc.nextDouble();
+
+                        String insertSql =
+                                "INSERT INTO customer (cid, cname, cage, cbalance) VALUES (?, ?, ?, ?)";
+
+                        PreparedStatement ps = con.prepareStatement(insertSql);
+                        ps.setInt(1, id);
+                        ps.setString(2, name);
+                        ps.setInt(3, age);
+                        ps.setDouble(4, balance);
+
+                        ps.executeUpdate();
+                        System.out.println("Customer inserted successfully");
+
+                    } catch (SQLIntegrityConstraintViolationException e) {
+                        System.out.println("Customer ID already exists.");
+                    }
+                    break;
+
+                // ---------- SELECT ----------
+                case 2:
+                    System.out.print("Enter Customer ID: ");
+                    int sid = sc.nextInt();
+
+                    String selectSql =
+                            "SELECT * FROM customer WHERE cid = ?";
+
+                    PreparedStatement psSel = con.prepareStatement(selectSql);
+                    psSel.setInt(1, sid);
+
+                    ResultSet rs = psSel.executeQuery();
+
+                    if (rs.next()) {
+                        System.out.println("ID      : " + rs.getInt("cid"));
+                        System.out.println("Name    : " + rs.getString("cname"));
+                        System.out.println("Age     : " + rs.getInt("cage"));
+                        System.out.println("Balance : " + rs.getDouble("cbalance"));
+                    } else {
+                        System.out.println("Customer not found");
+                    }
+                    break;
+
+                // ---------- UPDATE ----------
+                case 3:
+                    System.out.print("Enter Customer ID: ");
+                    int uid = sc.nextInt();
+
+                    System.out.print("Enter New Balance: ");
+                    double newBalance = sc.nextDouble();
+
+                    String updateSql =
+                            "UPDATE customer SET cbalance = ? WHERE cid = ?";
+
+                    PreparedStatement psUp = con.prepareStatement(updateSql);
+                    psUp.setDouble(1, newBalance);
+                    psUp.setInt(2, uid);
+
+                    int rows = psUp.executeUpdate();
+                    System.out.println(rows > 0
+                            ? "Customer updated successfully"
+                            : "Customer ID not found");
+                    break;
+
+                // ---------- DELETE ----------
+                case 4:
+                    System.out.print("Enter Customer ID: ");
+                    int did = sc.nextInt();
+
+                    String deleteSql =
+                            "DELETE FROM customer WHERE cid = ?";
+
+                    PreparedStatement psDel = con.prepareStatement(deleteSql);
+                    psDel.setInt(1, did);
+
+                    int drows = psDel.executeUpdate();
+                    System.out.println(drows > 0
+                            ? "Customer deleted successfully"
+                            : "Customer ID not found");
+                    break;
+
+                case 5:
+                    System.out.println("Program exited");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice");
+            }
+
+            con.close();
+            sc.close();
+
+        } catch (Exception e) {
+            System.out.println("Database connection failed");
+        }
+    }
+}
